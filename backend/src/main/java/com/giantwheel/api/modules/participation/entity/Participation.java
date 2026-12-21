@@ -1,5 +1,4 @@
-
-package main.java.com.giantwheel.api.modules.participation.entity;
+package com.giantwheel.api.modules.participation.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;

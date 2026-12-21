@@ -43,6 +43,9 @@ CREATE TABLE participations (
     status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
+    CONSTRAINT fk_participation_user
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    
     CONSTRAINT fk_participation_campaign
         FOREIGN KEY (campaign_id) REFERENCES campaigns(id),
 

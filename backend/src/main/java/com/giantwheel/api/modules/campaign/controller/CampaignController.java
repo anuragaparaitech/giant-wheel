@@ -1,23 +1,24 @@
+
 package com.giantwheel.api.modules.campaign.controller;
 
+import com.giantwheel.api.modules.campaign.entity.Campaign;
+import com.giantwheel.api.modules.campaign.repository.CampaignRepository;
+
 import org.springframework.web.bind.annotation.*;
-import java.util.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/campaigns")
 public class CampaignController {
 
+    private final CampaignRepository campaignRepository;
+
+    public CampaignController(CampaignRepository campaignRepository) {
+        this.campaignRepository = campaignRepository;
+    }
+
     @GetMapping
-    public List<Map<String, Object>> getAllCampaigns() {
-
-        Map<String, Object> campaign = new HashMap<>();
-
-        campaign.put("id", 1);
-        campaign.put("name", "Giant Wheel Campaign");
-        campaign.put("targetAmount", 10000);
-        campaign.put("collectedAmount", 2500);
-        campaign.put("status", "ACTIVE");
-
-        return List.of(campaign);
+    public List<Campaign> getAllCampaigns() {
+        return campaignRepository.findAll();
     }
 }

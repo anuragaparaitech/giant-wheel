@@ -1,4 +1,4 @@
-package main.java.com.giantwheel.api.modules.payment.repository;
+package com.giantwheel.api.modules.payment.repository;
 
 import com.giantwheel.api.modules.payment.entity.Payment;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,19 +1,59 @@
+
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import AuthLayout from '../../components/layout/AuthLayout'
+import api from '../../api/client'
 
 function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate()
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault()
+    setMessage('')
+    setIsLoading(true)
 
-    setMessage(
-      'Login interface is working. Backend connection is pending.'
-    )
+    try {
+      const response = await api.post('/api/auth/login', {
+        email: email.trim(),
+        password,
+      })
+
+      const user = response.data
+
+      if (user.role !== 'ADMIN') {
+        setMessage('Access denied. This account is not an admin account.')
+        return
+      }
+
+      localStorage.setItem('adminToken', user.token)
+      localStorage.setItem('adminUser', JSON.stringify({
+        userId: user.userId,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      }))
+
+      navigate('/dashboard')
+    } catch (error) {
+      if (error.response) {
+        setMessage(
+          error.response.data?.message ||
+          'Login failed. Please check your email and password.'
+        )
+      } else {
+        setMessage(
+          'Cannot connect to the backend. Please check whether the backend server is running.'
+        )
+      }
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -77,13 +117,14 @@ function AdminLogin() {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-purple-600 py-3 font-semibold text-white transition hover:bg-purple-700"
+            disabled={isLoading}
+            className="w-full rounded-lg bg-purple-600 py-3 font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Login
+            {isLoading ? 'Logging in...' : 'Login'}
           </button>
 
           {message && (
-            <p className="text-center text-sm text-purple-300">
+            <p role="alert" className="text-center text-sm text-purple-300">
               {message}
             </p>
           )}

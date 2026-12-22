@@ -7,6 +7,7 @@ import com.giantwheel.api.modules.campaign.repository.CampaignRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,6 +25,14 @@ public class CampaignController {
     @GetMapping
     public List<Campaign> getAllCampaigns() {
         return campaignRepository.findAll();
+    }
+
+    // Get campaign by ID
+    @GetMapping("/{id}")
+    public Campaign getCampaignById(@PathVariable Long id) {
+        return campaignRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Campaign not found"));
     }
 
     // Create a new campaign

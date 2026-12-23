@@ -1,0 +1,15 @@
+# IDE files
+.idea/
+*.iml
+
+# Android generated files
+.gradle/
+**/build/
+local.properties
+
+# Backend generated files
+backend/target/
+
+# Environment secrets
+.env
+**/.env

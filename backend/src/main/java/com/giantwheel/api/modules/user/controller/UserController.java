@@ -1,49 +1,41 @@
 package com.giantwheel.api.modules.user.controller;
 
-import com.giantwheel.api.common.exception.UnauthorizedException;
-import com.giantwheel.api.modules.user.entity.User;
-import com.giantwheel.api.modules.user.entity.UserStatus;
-import com.giantwheel.api.modules.user.repository.UserRepository;
+import com.giantwheel.api.modules.user.dto.UpdateProfileRequest;
+import com.giantwheel.api.modules.user.dto.UserProfileResponse;
+import com.giantwheel.api.modules.user.service.UserService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserRepository userRepository;
+    private final UserService userService;
 
-    public UserController(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     @GetMapping("/me")
-    public Map<String, Object> getCurrentUser(
+    public UserProfileResponse getCurrentUser(
             @AuthenticationPrincipal Jwt jwt) {
 
         Long userId = Long.valueOf(jwt.getSubject());
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                    new UnauthorizedException("Invalid account")
-                );
+        return userService.getProfile(userId);
+    }
 
-        if (user.getStatus() != UserStatus.ACTIVE) {
-            throw new UnauthorizedException(
-                    "Account is not active"
-            );
-        }
+    @PutMapping("/me")
+    public UserProfileResponse updateCurrentUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UpdateProfileRequest request) {
 
-        return Map.of(
-                "id", user.getId(),
-                "fullName", user.getFullName(),
-                "email", user.getEmail(),
-                "role", user.getRole().name(),
-                "status", user.getStatus().name()
-        );
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        return userService.updateProfile(userId, request);
     }
 }

@@ -30,6 +30,9 @@ public class User {
     @Column(unique = true, length = 20)
     private String phone;
 
+    @Column(name = "lucky_color", length = 7)
+    private String luckyColor;
+    
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 

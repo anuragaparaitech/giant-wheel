@@ -1,0 +1,7 @@
+
+# Android generated and local files
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml

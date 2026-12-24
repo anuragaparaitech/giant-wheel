@@ -1,4 +1,3 @@
-
 package com.giantwheel.api.modules.campaign.entity;
 
 import jakarta.persistence.*;
@@ -37,6 +36,18 @@ public class Campaign {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "round_duration_seconds", nullable = false)
+    private Integer roundDurationSeconds = 10;
+
+    @Column(name = "round_started_at")
+    private LocalDateTime roundStartedAt;
+
+    @Column(name = "round_ends_at")
+    private LocalDateTime roundEndsAt;
+
+    @Column(name = "entries_locked", nullable = false)
+    private boolean entriesLocked = true;
 
     public Campaign() {
     }
@@ -107,5 +118,37 @@ public class Campaign {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public Integer getRoundDurationSeconds() {
+        return roundDurationSeconds;
+    }
+
+    public void setRoundDurationSeconds(Integer roundDurationSeconds) {
+        this.roundDurationSeconds = roundDurationSeconds;
+    }
+
+    public LocalDateTime getRoundStartedAt() {
+        return roundStartedAt;
+    }
+
+    public void setRoundStartedAt(LocalDateTime roundStartedAt) {
+        this.roundStartedAt = roundStartedAt;
+    }
+
+    public LocalDateTime getRoundEndsAt() {
+        return roundEndsAt;
+    }
+
+    public void setRoundEndsAt(LocalDateTime roundEndsAt) {
+        this.roundEndsAt = roundEndsAt;
+    }
+
+    public boolean isEntriesLocked() {
+        return entriesLocked;
+    }
+
+    public void setEntriesLocked(boolean entriesLocked) {
+        this.entriesLocked = entriesLocked;
     }
 }

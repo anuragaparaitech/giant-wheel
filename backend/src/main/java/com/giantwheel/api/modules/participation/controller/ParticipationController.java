@@ -1,4 +1,3 @@
-
 package com.giantwheel.api.modules.participation.controller;
 
 import com.giantwheel.api.modules.participation.dto.JoinCampaignRequest;
@@ -13,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/participations")
@@ -44,7 +45,7 @@ public class ParticipationController {
                     HttpStatus.BAD_REQUEST, "Campaign ID and Tier ID are required");
         }
 
-        // Get logged-in user's ID from JWT
+        // Get logged-in user's ID
         Long userId;
 
         try {
@@ -70,6 +71,23 @@ public class ParticipationController {
                 .compareTo(campaign.getTargetAmount()) >= 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Campaign target reached");
+        }
+
+        // Check entry lock
+        if (campaign.isEntriesLocked()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Campaign entries are locked");
+        }
+
+        // Check 10-second round timer
+        if (campaign.getRoundEndsAt() == null
+                || !campaign.getRoundEndsAt().isAfter(LocalDateTime.now())) {
+
+            campaign.setEntriesLocked(true);
+            campaignRepository.save(campaign);
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Round time expired. Entries are locked");
         }
 
         // Find selected contribution tier

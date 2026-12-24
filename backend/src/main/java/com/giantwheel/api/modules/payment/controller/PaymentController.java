@@ -1,6 +1,8 @@
+
 package com.giantwheel.api.modules.payment.controller;
 
 import com.giantwheel.api.modules.payment.dto.InitiatePaymentRequest;
+import com.giantwheel.api.modules.payment.dto.VerifyPaymentRequest;
 import com.giantwheel.api.modules.payment.entity.Payment;
 import com.giantwheel.api.modules.payment.service.PaymentService;
 
@@ -26,14 +28,33 @@ public class PaymentController {
             @RequestBody InitiatePaymentRequest request,
             Authentication authentication) {
 
-        try {
-            Long userId = Long.parseLong(authentication.getName());
+        Long userId = getUserId(authentication);
 
-            return paymentService.initiatePayment(userId, request);
+        return paymentService.initiatePayment(userId, request);
+    }
+
+    // Verify Razorpay payment
+    @PostMapping("/verify")
+    @ResponseStatus(HttpStatus.OK)
+    public Payment verifyPayment(
+            @RequestBody VerifyPaymentRequest request,
+            Authentication authentication) {
+
+        Long userId = getUserId(authentication);
+
+        return paymentService.verifyPayment(userId, request);
+    }
+
+    // Get logged-in user ID
+    private Long getUserId(Authentication authentication) {
+
+        try {
+            return Long.parseLong(authentication.getName());
 
         } catch (NumberFormatException e) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Invalid user identity");
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid user identity");
         }
     }
 }

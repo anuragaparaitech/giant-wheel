@@ -32,7 +32,10 @@ public class User {
 
     @Column(name = "lucky_color", length = 7)
     private String luckyColor;
-    
+
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 

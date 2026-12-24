@@ -13,3 +13,7 @@ backend/target/
 # Environment secrets
 .env
 **/.env
+
+# Local development credentials
+.env.local
+.env.*.local

@@ -1,4 +1,6 @@
-﻿package com.giantwheel.app
+package com.giantwheel.app
+
+import androidx.compose.ui.platform.LocalDensity
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -397,12 +399,13 @@ private fun WheelPage(
             }
 
             BoxWithConstraints(Modifier.fillMaxSize()) {
+                val density = LocalDensity.current.density
                 Prizes.forEachIndexed { index, prize ->
                     val angle = Math.toRadians(
                         (index * section + section / 2f - 90f).toDouble()
                     )
-                    val x = maxWidth.value / 2f + maxWidth.value * 0.32f * cos(angle).toFloat()
-                    val y = maxHeight.value / 2f + maxHeight.value * 0.32f * sin(angle).toFloat()
+                    val x = constraints.maxWidth / density / 2f + constraints.maxWidth / density * 0.32f * cos(angle).toFloat()
+                    val y = constraints.maxHeight / density / 2f + constraints.maxHeight / density * 0.32f * sin(angle).toFloat()
 
                     Text(
                         prize,

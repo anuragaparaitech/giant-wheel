@@ -17,7 +17,7 @@ import com.giantwheel.app.core.ui.theme.*
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit,
+    onLoginClick: (String, String) -> Unit,
     onRegisterClick: () -> Unit
 ) {
     Column(
@@ -85,7 +85,7 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = onLoginClick,
+            onClick = { onLoginClick(email.value.trim(), password.value) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),

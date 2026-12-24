@@ -16,7 +16,7 @@ import com.giantwheel.app.core.ui.theme.*
 
 @Composable
 fun RegisterScreen(
-    onRegisterClick: () -> Unit,
+    onRegisterClick: (String, String, String) -> Unit,
     onLoginClick: () -> Unit
 ) {
     var name by remember { mutableStateOf("") }
@@ -82,7 +82,7 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = onRegisterClick,
+            onClick = { onRegisterClick(name.trim(), email.trim(), password) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),

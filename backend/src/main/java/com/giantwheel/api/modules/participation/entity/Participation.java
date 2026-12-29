@@ -18,6 +18,9 @@ public class Participation {
 
     private Long tierId;
 
+    @Column(name = "round_id")
+    private Long roundId;
+
     private BigDecimal amount;
 
     private String status = "PENDING";
@@ -53,6 +56,14 @@ public class Participation {
 
     public void setTierId(Long tierId) {
         this.tierId = tierId;
+    }
+
+    public Long getRoundId() {
+        return roundId;
+    }
+
+    public void setRoundId(Long roundId) {
+        this.roundId = roundId;
     }
 
     public BigDecimal getAmount() {

@@ -7,4 +7,15 @@ const api = axios.create({
   },
 })
 
+// Send the login token with every request except login and register
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('adminToken')
+
+  if (token && !config.url.startsWith('/api/auth/')) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+
+  return config
+})
+
 export default api

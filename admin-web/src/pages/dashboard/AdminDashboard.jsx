@@ -7,8 +7,6 @@ import {
   Clock3,
 } from 'lucide-react'
 
-import AdminLayout from '../../components/layout/AdminLayout'
-
 const statistics = [
   {
     title: 'Total Users',
@@ -38,17 +36,13 @@ const statistics = [
 
 function AdminDashboard() {
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-8">
         <section>
-          <p className="mb-2 text-sm text-purple-400">
-            Overview
-          </p>
-
+          <p className="mb-2 text-sm text-purple-400">Overview</p>
           <h1 className="text-2xl font-bold sm:text-3xl">
             Welcome to Giant Wheel Admin
           </h1>
-
           <p className="mt-2 text-sm text-gray-400">
             Monitor and manage your platform from one place.
           </p>
@@ -65,17 +59,12 @@ function AdminDashboard() {
               >
                 <div className="mb-5 flex items-center justify-between">
                   <p className="text-sm text-gray-400">{stat.title}</p>
-
                   <div className="rounded-xl bg-purple-500/15 p-3 text-purple-400">
                     <Icon size={21} />
                   </div>
                 </div>
-
                 <h2 className="text-3xl font-bold">{stat.value}</h2>
-
-                <p className="mt-2 text-xs text-gray-500">
-                  {stat.description}
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{stat.description}</p>
               </div>
             )
           })}
@@ -87,7 +76,6 @@ function AdminDashboard() {
               <div className="rounded-lg bg-purple-500/15 p-2 text-purple-400">
                 <Activity size={20} />
               </div>
-
               <div>
                 <h2 className="font-semibold">Platform Overview</h2>
                 <p className="text-xs text-gray-400">Dashboard summary</p>
@@ -96,11 +84,9 @@ function AdminDashboard() {
 
             <div className="flex min-h-36 flex-col items-center justify-center text-center">
               <ArrowUpRight size={28} className="mb-3 text-purple-400" />
-
               <p className="text-sm text-gray-300">
                 Dashboard analytics will appear here.
               </p>
-
               <p className="mt-2 text-xs text-gray-500">
                 Waiting for backend API integration.
               </p>
@@ -112,7 +98,6 @@ function AdminDashboard() {
               <div className="rounded-lg bg-purple-500/15 p-2 text-purple-400">
                 <Clock3 size={20} />
               </div>
-
               <div>
                 <h2 className="font-semibold">Recent Activity</h2>
                 <p className="text-xs text-gray-400">Latest platform updates</p>
@@ -123,7 +108,6 @@ function AdminDashboard() {
               <p className="text-sm text-gray-300">
                 No activity data available yet.
               </p>
-
               <p className="mt-2 text-xs text-gray-500">
                 Activity records will appear after API integration.
               </p>
@@ -131,7 +115,7 @@ function AdminDashboard() {
           </div>
         </section>
       </div>
-    </AdminLayout>
+    </>
   )
 }
 

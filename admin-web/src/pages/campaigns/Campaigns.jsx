@@ -1,173 +1,121 @@
+import { useEffect, useState } from 'react'
+import api from '../../api/client'
 
-import { useState } from 'react'
+const emptyForm = { name: '', targetAmount: '', startDate: '', endDate: '' }
 
-const sampleCampaigns = [
-  {
-    id: 1,
-    name: 'New Year Mega Wheel',
-    description: 'Special New Year lucky draw campaign',
-    entryFee: 100,
-    prize: '₹50,000',
-    participants: 250,
-    status: 'ACTIVE',
-  },
-  {
-    id: 2,
-    name: 'Summer Bonanza',
-    description: 'Summer season special rewards',
-    entryFee: 50,
-    prize: '₹25,000',
-    participants: 180,
-    status: 'ACTIVE',
-  },
-  {
-    id: 3,
-    name: 'Diwali Lucky Draw',
-    description: 'Festive season lucky draw',
-    entryFee: 200,
-    prize: '₹1,00,000',
-    participants: 500,
-    status: 'COMPLETED',
-  },
-  {
-    id: 4,
-    name: 'Weekend Special',
-    description: 'Weekend rewards campaign',
-    entryFee: 30,
-    prize: '₹10,000',
-    participants: 90,
-    status: 'DRAFT',
-  },
+const fields = [
+  { name: 'name', label: 'Campaign name', type: 'text' },
+  { name: 'targetAmount', label: 'Target (demo credits)', type: 'number' },
+  { name: 'startDate', label: 'Start date', type: 'date' },
+  { name: 'endDate', label: 'End date', type: 'date' },
 ]
 
 function Campaigns() {
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('ALL')
+  const [campaigns, setCampaigns] = useState([])
+  const [form, setForm] = useState(emptyForm)
+  const [message, setMessage] = useState('')
 
-  const filteredCampaigns = sampleCampaigns.filter((campaign) => {
-    const matchesSearch = campaign.name
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  const load = () =>
+    api
+      .get('/api/admin/campaigns')
+      .then((response) => setCampaigns(response.data))
+      .catch(() => setMessage('Could not load campaigns.'))
 
-    const matchesStatus =
-      statusFilter === 'ALL' || campaign.status === statusFilter
+  useEffect(() => {
+    load()
+  }, [])
 
-    return matchesSearch && matchesStatus
-  })
+  const handleChange = (event) => {
+    setForm({ ...form, [event.target.name]: event.target.value })
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setMessage('')
+    try {
+      await api.post('/api/admin/campaigns', form)
+      setForm(emptyForm)
+      load()
+    } catch {
+      setMessage('Could not save. Check the dates and target.')
+    }
+  }
+
+  const handleDraw = async (id) => {
+    if (!window.confirm('Draw the winner? This cannot be undone.')) return
+    try {
+      const response = await api.post(`/api/admin/campaigns/${id}/draw`)
+      setMessage(`Winner: ${response.data.winner}`)
+      load()
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Draw failed.')
+    }
+  }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">Campaigns</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          View and manage Giant Wheel campaigns.
-        </p>
-      </div>
+      <h1 className="text-2xl font-bold">Campaigns</h1>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Total Campaigns</p>
-          <h2 className="mt-2 text-2xl font-bold text-gray-800">
-            {sampleCampaigns.length}
-          </h2>
-        </div>
+      <form
+        onSubmit={handleSubmit}
+        className="grid gap-4 rounded-xl bg-[#1b1030] p-5 sm:grid-cols-2"
+      >
+        {fields.map((field) => (
+          <label key={field.name} className="text-sm text-gray-400">
+            {field.label}
+            <input
+              name={field.name}
+              type={field.type}
+              required
+              value={form[field.name]}
+              onChange={handleChange}
+              className="mt-1 w-full rounded-lg border border-white/10 bg-[#100820] px-4 py-2 text-white [color-scheme:dark]"
+            />
+          </label>
+        ))}
+        <button
+          type="submit"
+          className="rounded-lg bg-purple-600 px-4 py-2 font-semibold sm:col-span-2"
+        >
+          Create Campaign
+        </button>
+      </form>
 
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Active Campaigns</p>
-          <h2 className="mt-2 text-2xl font-bold text-green-600">
-            {sampleCampaigns.filter((item) => item.status === 'ACTIVE').length}
-          </h2>
-        </div>
+      {message && <p className="text-amber-400">{message}</p>}
 
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Total Participants</p>
-          <h2 className="mt-2 text-2xl font-bold text-blue-600">
-            {sampleCampaigns.reduce(
-              (total, item) => total + item.participants,
-              0
-            )}
-          </h2>
-        </div>
-      </div>
-
-      <div className="rounded-xl bg-white p-5 shadow-sm">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row">
-          <input
-            type="text"
-            placeholder="Search campaign..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
-          />
-
-          <select
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            className="rounded-lg border border-gray-300 px-4 py-2 outline-none"
-          >
-            <option value="ALL">All Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="DRAFT">Draft</option>
-          </select>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th className="p-3">Campaign</th>
-                <th className="p-3">Entry Fee</th>
-                <th className="p-3">Prize</th>
-                <th className="p-3">Participants</th>
-                <th className="p-3">Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredCampaigns.map((campaign) => (
-                <tr key={campaign.id} className="border-b border-gray-100">
-                  <td className="p-3">
-                    <p className="font-medium text-gray-800">
-                      {campaign.name}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-500">
-                      {campaign.description}
-                    </p>
-                  </td>
-                  <td className="p-3 text-gray-600">
-                    ₹{campaign.entryFee}
-                  </td>
-                  <td className="p-3 text-gray-600">{campaign.prize}</td>
-                  <td className="p-3 text-gray-600">
-                    {campaign.participants}
-                  </td>
-                  <td className="p-3">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs ${
-                        campaign.status === 'ACTIVE'
-                          ? 'bg-green-100 text-green-700'
-                          : campaign.status === 'COMPLETED'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                      }`}
+      <div className="overflow-x-auto rounded-xl bg-[#1b1030] p-5">
+        <table className="w-full text-left text-sm">
+          <thead className="text-gray-400">
+            <tr>
+              <th className="p-3">Name</th>
+              <th className="p-3">Target</th>
+              <th className="p-3">End</th>
+              <th className="p-3">Status</th>
+              <th className="p-3">Draw</th>
+            </tr>
+          </thead>
+          <tbody>
+            {campaigns.map((campaign) => (
+              <tr key={campaign.id} className="border-t border-white/10">
+                <td className="p-3">{campaign.name}</td>
+                <td className="p-3">{campaign.targetAmount}</td>
+                <td className="p-3">{campaign.endDate}</td>
+                <td className="p-3">{campaign.status}</td>
+                <td className="p-3">
+                  {campaign.status === 'ACTIVE' && (
+                    <button
+                      type="button"
+                      onClick={() => handleDraw(campaign.id)}
+                      className="rounded-lg bg-amber-500 px-3 py-1 font-semibold text-black"
                     >
-                      {campaign.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredCampaigns.length === 0 && (
-                <tr>
-                  <td colSpan="5" className="p-6 text-center text-gray-500">
-                    No campaigns found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                      Draw Winner
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )
